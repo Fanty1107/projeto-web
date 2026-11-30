@@ -3,7 +3,7 @@
 Site para descobrir filmes, séries e animes, com catálogo, busca e páginas de detalhes (inspirado em Letterbox e Backloggd, em versão simplificada). Projeto da Atividade Avaliativa A3 de Usabilidade, Desenvolvimento Web, Mobile e Jogos Digitais.
 
 Tecnologias: HTML, CSS, JavaScript puro e Bootstrap 5.3.
-APIs: **TMDB** (filmes e séries) e **Jikan** (animes, dados do MyAnimeList).
+APIs: **TMDB** (filmes e séries) e **Jikan** (animes, dados do MyAnimeList), tente usar o AniList em vez do Jikan por enquanto.
 
 ---
 
