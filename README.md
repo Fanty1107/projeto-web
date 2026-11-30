@@ -15,8 +15,8 @@ projeto/
 ├── README.md
 ├── pages/
 │   ├── home.html
-│   ├── filmes.html              (modelo de layout para as outras categorias)
-│   ├── filme-detalhes.html      (a fazer)
+│   ├── filmes.html              
+│   ├── filme-detalhes.html      
 │   ├── series.html              (a fazer)
 │   ├── serie-detalhes.html      (a fazer)
 │   ├── animes.html              (a fazer)
