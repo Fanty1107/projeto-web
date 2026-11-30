@@ -22,7 +22,7 @@ projeto/
 │   ├── animes.html              (a fazer)
 │   └── anime-detalhes.html      (a fazer)
 ├── styles/
-│   └── global.css        Único CSS do projeto
+│   └── global.css        CSS do projeto podem add os próprios se quiserem um estilo diferente
 └── scripts/
     ├── home.js           JS da home
     ├── filmes.js         JS da página de filmes

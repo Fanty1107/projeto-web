@@ -1,0 +1,54 @@
+/* home.css - só da página home */
+
+/* busca (fica um pouco por cima do carrossel) */
+
+.busca-wrap {
+  position: relative;
+  z-index: 5;
+  margin-top: -2.25rem;
+}
+
+.busca {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+
+/* cards de categoria (filmes, séries, animes) */
+
+.categoria-card {
+  display: block;
+  height: 100%;
+  padding: 1.5rem;
+  border-top: 4px solid var(--cat);
+  color: inherit;
+  text-decoration: none;
+}
+
+.categoria-card:hover,
+.categoria-card:focus-visible {
+  border-color: var(--cat);
+}
+
+.categoria-icone {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--cat);
+  font-size: 2rem;
+}
+
+.categoria-card p {
+  color: var(--texto-suave);
+}
+
+.categoria-link {
+  color: var(--cat);
+  font-weight: 700;
+}
+
+
+/* quadrado cinza que aparece enquanto carrega */
+.skeleton {
+  aspect-ratio: 2 / 3;
+  border-radius: 0.6rem;
+  background: var(--superficie);
+}
