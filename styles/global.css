@@ -35,7 +35,7 @@ h1, h2, h3, h4, .navbar-brand {
 .card {
   background: var(--superficie);
   border: 1px solid var(--linha);
-  border-radius: 0.75rem;
+  border-radius: 0;
 }
 
 .btn-accent {
@@ -106,7 +106,7 @@ h1, h2, h3, h4, .navbar-brand {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: 0.6rem;
+  border-radius: 0;
   border: 1px solid var(--linha);
   background: var(--superficie);
 }

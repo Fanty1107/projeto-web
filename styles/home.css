@@ -1,6 +1,5 @@
 /* home.css - só da página home */
 
-/* busca (fica um pouco por cima do carrossel) */
 
 .busca-wrap {
   position: relative;
@@ -43,12 +42,4 @@
 .categoria-link {
   color: var(--cat);
   font-weight: 700;
-}
-
-
-/* quadrado cinza que aparece enquanto carrega */
-.skeleton {
-  aspect-ratio: 2 / 3;
-  border-radius: 0.6rem;
-  background: var(--superficie);
 }

@@ -12,10 +12,3 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-
-/* quadrado cinza que aparece enquanto carrega */
-.skeleton {
-  aspect-ratio: 2 / 3;
-  border-radius: 0.6rem;
-  background: var(--superficie);
-}

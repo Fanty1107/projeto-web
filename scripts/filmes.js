@@ -1,183 +1,39 @@
-// filmes.js - página de filmes (usa a API da TMDB)
-
-const TMDB_KEY = "ad00a32d4848f052602c96aacd56f60b"; // pegar a chave em themoviedb.org/settings/api
-const TMDB_URL = "https://api.themoviedb.org/3";
-const TMDB_IMG = "https://image.tmdb.org/t/p";
-
-const paginaDetalhes = "filme-detalhes.html";
-
-// imagem usada quando o filme não tem pôster
-const semImagem = "data:image/svg+xml;utf8," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513">' +
-  '<rect width="100%" height="100%" fill="#221e2e"/>' +
-  '<text x="50%" y="50%" fill="#b2abc6" font-family="sans-serif" font-size="20" text-anchor="middle">Sem imagem</text>' +
-  '</svg>'
-);
+// filmes.js - catálogo e busca de filmes (usa a API da TMDB)
 
 // controle da busca (para o botão "carregar mais")
 let paginaBusca = 1;
 let totalPaginas = 1;
 
 
-// ---------- funções gerais ----------
-
-async function buscarDados(url) {
-  const resposta = await fetch(url);
-  if (!resposta.ok) {
-    throw new Error("Erro " + resposta.status + " na requisição");
-  }
-  return await resposta.json();
-}
-
-// monta a url já com a chave e o idioma
-function urlTMDB(caminho) {
-  return TMDB_URL + caminho + "?api_key=" + TMDB_KEY + "&language=pt-BR";
-}
-
-// evita que algum texto da API quebre o HTML
-function limparTexto(texto) {
-  const div = document.createElement("div");
-  div.textContent = texto || "";
-  return div.innerHTML;
-}
-
-function converterFilme(f) {
-  return {
-    id: f.id,
-    titulo: f.title,
-    nota: f.vote_average,
-    ano: (f.release_date || "").slice(0, 4),
-    sinopse: f.overview,
-    generos: f.genre_ids || [],
-    poster: f.poster_path ? TMDB_IMG + "/w342" + f.poster_path : semImagem,
-    fundo: f.backdrop_path ? TMDB_IMG + "/w1280" + f.backdrop_path : null
-  };
-}
-
-
-// ---------- montagem da tela ----------
-
-function criarCard(filme) {
-  const link = paginaDetalhes + "?id=" + filme.id;
-
-  let nota = "";
-  if (filme.nota) {
-    nota = '<span class="nota"><i class="bi bi-star-fill"></i> ' + Number(filme.nota).toFixed(1) + "</span>";
-  }
-  const ano = filme.ano ? "· " + filme.ano : "";
-
-  return `
-    <div class="col">
-      <a class="titulo-card" href="${link}">
-        <img class="poster" src="${filme.poster}" alt="Pôster de ${limparTexto(filme.titulo)}" loading="lazy">
-        <p class="nome">${limparTexto(filme.titulo)}</p>
-        <p class="meta mb-0">${nota} ${ano}</p>
-      </a>
-    </div>`;
-}
-
-function montarCards(lista) {
-  let html = "";
-  for (let i = 0; i < lista.length; i++) {
-    html += criarCard(lista[i]);
-  }
-  return html;
-}
-
-function mostrarCards(idGrid, lista) {
-  document.getElementById(idGrid).innerHTML = montarCards(lista);
-}
-
-function mostrarCarregando(idGrid) {
-  let html = "";
-  for (let i = 0; i < 6; i++) {
-    html += '<div class="col"><div class="skeleton"></div></div>';
-  }
-  document.getElementById(idGrid).innerHTML = html;
-}
-
-function esvaziarGrid(idGrid) {
-  document.getElementById(idGrid).innerHTML = "";
-}
-
-
-// carrossel do topo: só entram os filmes que têm imagem de fundo
-function montarCarrossel(filmes) {
-  const slides = filmes.filter(function (filme) {
-    return filme.fundo;
-  }).slice(0, 5);
-
-  if (slides.length === 0) return;
-
-  let htmlSlides = "";
-  let htmlBotoes = "";
-
-  slides.forEach(function (filme, i) {
-    const ativo = i === 0 ? "active" : "";
-    const sinopse = limparTexto(filme.sinopse) || "Sem sinopse disponível.";
-
-    htmlSlides += `
-      <div class="carousel-item ${ativo}">
-        <div class="hero-slide" style="background-image:url('${filme.fundo}')" role="img" aria-label="Imagem de ${limparTexto(filme.titulo)}">
-          <div class="container hero-conteudo">
-            <span class="hero-categoria">Filme em alta</span>
-            <h1 class="hero-titulo">${limparTexto(filme.titulo)}</h1>
-            <p class="hero-sinopse">${sinopse}</p>
-            <a class="btn btn-accent" href="${paginaDetalhes}?id=${filme.id}">Ver detalhes</a>
-          </div>
-        </div>
-      </div>`;
-
-    const atributos = i === 0 ? 'class="active" aria-current="true"' : "";
-    htmlBotoes += `<button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="${i}" ${atributos} aria-label="Slide ${i + 1}"></button>`;
-  });
-
-  document.getElementById("heroSlides").innerHTML = htmlSlides;
-  document.getElementById("heroIndicators").innerHTML = htmlBotoes;
-}
-
-
 // ---------- listas padrão (em alta, melhores, em cartaz) ----------
 
 async function carregarListas() {
-  if (TMDB_KEY === "COLE_SUA_CHAVE_AQUI") {
-    console.error("Erro sem chave api para filmes");
-    esvaziarGrid("gridAlta");
-    esvaziarGrid("gridMelhores");
-    esvaziarGrid("gridCartaz");
-    return;
-  }
-
   try {
-    const alta = await buscarDados(urlTMDB("/trending/movie/week"));
-    const melhores = await buscarDados(urlTMDB("/movie/top_rated"));
-    const cartaz = await buscarDados(urlTMDB("/movie/now_playing"));
+    const respostas = await Promise.all([
+      buscarDados(urlTMDB("/trending/movie/week")),
+      buscarDados(urlTMDB("/movie/top_rated")),
+      buscarDados(urlTMDB("/movie/now_playing"))
+    ]);
 
+    const [alta, melhores, cartaz] = respostas;
     const filmesAlta = alta.results.map(converterFilme);
 
-    mostrarCards("gridAlta", filmesAlta.slice(0, 6));
-    mostrarCards("gridMelhores", melhores.results.map(converterFilme).slice(0, 6));
-    mostrarCards("gridCartaz", cartaz.results.map(converterFilme).slice(0, 6));
-    montarCarrossel(filmesAlta.slice(0, 5));
+    mostrarCards("gridAlta", filmesAlta.slice(0, 6), paginas.filmeDetalhe);
+    mostrarCards("gridMelhores", melhores.results.map(converterFilme).slice(0, 6), paginas.filmeDetalhe);
+    mostrarCards("gridCartaz", cartaz.results.map(converterFilme).slice(0, 6), paginas.filmeDetalhe);
+    montarCarrossel(filmesAlta.slice(0, 5), "Filme em alta", paginas.filmeDetalhe);
   } catch (erro) {
     console.error(erro);
     esvaziarGrid("gridAlta");
     esvaziarGrid("gridMelhores");
     esvaziarGrid("gridCartaz");
+    mostrarErro("Não foi possível carregar os filmes agora. Tente recarregar a página.");
   }
 }
 
-// preenche o select de gêneros com os dados da API
-async function carregarGeneros() {
-  if (TMDB_KEY === "COLE_SUA_CHAVE_AQUI") return;
-
+async function carregarGenerosFilmes() {
   try {
-    const resposta = await buscarDados(urlTMDB("/genre/movie/list"));
-    let opcoes = "";
-    resposta.genres.forEach(function (genero) {
-      opcoes += '<option value="' + genero.id + '">' + limparTexto(genero.name) + "</option>";
-    });
-    document.getElementById("buscaGenero").insertAdjacentHTML("beforeend", opcoes);
+    await carregarGeneros("buscaGenero", "movie");
   } catch (erro) {
     console.error(erro);
   }
@@ -192,11 +48,6 @@ async function buscarFilmes(reiniciar) {
   const genero = document.getElementById("buscaGenero").value;
   const msg = document.getElementById("msgBusca");
   const botaoMais = document.getElementById("btnMais");
-
-  if (TMDB_KEY === "COLE_SUA_CHAVE_AQUI") {
-    console.error("Falta a chave da TMDB. Cole a sua no começo do arquivo scripts/filmes.js.");
-    return;
-  }
 
   // sem texto e sem gênero: volta para as listas padrão
   if (texto === "" && genero === "") {
@@ -239,9 +90,9 @@ async function buscarFilmes(reiniciar) {
 
     const grid = document.getElementById("gridBusca");
     if (reiniciar) {
-      grid.innerHTML = montarCards(filmes);
+      grid.innerHTML = montarCards(filmes, paginas.filmeDetalhe);
     } else {
-      grid.insertAdjacentHTML("beforeend", montarCards(filmes));
+      grid.insertAdjacentHTML("beforeend", montarCards(filmes, paginas.filmeDetalhe));
     }
 
     if (reiniciar && filmes.length === 0) {
@@ -255,16 +106,9 @@ async function buscarFilmes(reiniciar) {
   } catch (erro) {
     console.error(erro);
     esvaziarGrid("gridBusca");
-    console.error("Não foi possível fazer a busca agora. Tente de novo em instantes.");
+    msg.textContent = "Não foi possível fazer a busca agora. Tente de novo em instantes.";
+    msg.classList.remove("d-none");
   }
-}
-
-function limparBusca() {
-  document.getElementById("buscaTexto").value = "";
-  document.getElementById("buscaGenero").value = "";
-  document.getElementById("resultados").classList.add("d-none");
-  document.getElementById("listasPadrao").classList.remove("d-none");
-  esvaziarGrid("gridBusca");
 }
 
 document.getElementById("formBusca").addEventListener("submit", function (e) {
@@ -277,7 +121,6 @@ document.getElementById("btnMais").addEventListener("click", function () {
 });
 
 
-
 // ---------- início ----------
 
 mostrarCarregando("gridAlta");
@@ -285,7 +128,7 @@ mostrarCarregando("gridMelhores");
 mostrarCarregando("gridCartaz");
 
 carregarListas();
-carregarGeneros();
+carregarGenerosFilmes();
 
 // se veio da home com ?busca=texto, já faz a busca
 const parametros = new URLSearchParams(window.location.search);
