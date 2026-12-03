@@ -1,0 +1,55 @@
+/* anime-detalhes.css - só da página de detalhes do anime */
+
+/* só o pôster sobe um pouco por cima da imagem de fundo,
+   o texto fica do lado dele, já abaixo da imagem */
+.detalhe-topo {
+  margin-top: 1.5rem;
+}
+
+.detalhe-poster {
+  position: relative;
+  margin-top: -4.5rem;
+}
+
+/* a imagem tem que respeitar a largura da coluna (senão ela fica no tamanho original e cobre o texto) */
+.detalhe-poster img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+}
+
+.meta-linha {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.ficha dt {
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.ficha dd {
+  margin-bottom: 0.4rem;
+}
+
+/* a sinopse do AniList vem com quebras de linha entre parágrafos */
+.sinopse {
+  white-space: pre-line;
+}
+
+/* lista de episódios */
+.list-group-item {
+  background: var(--superficie);
+  border-color: var(--linha);
+  color: var(--texto);
+}
+
+.list-group-item-action:hover,
+.list-group-item-action:focus-visible {
+  background: var(--fundo);
+  color: var(--rosa);
+}
