@@ -1,9 +1,9 @@
 // home.js - página inicial
 
-const TMDB_KEY = "ad00a32d4848f052602c96aacd56f60b"; // pegar a chave em themoviedb.org/settings/api
+const TMDB_KEY = "ad00a32d4848f052602c96aacd56f60b";
 const TMDB_URL = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p";
-const JIKAN_URL = "https://api.jikan.moe/v4";//Fora do ar no momento de teste
+const ANILIST_URL = "https://graphql.anilist.co";
 
 // nomes das páginas, se alguém mudar o nome de um arquivo é só mudar aqui
 const paginas = {
@@ -32,6 +32,27 @@ async function buscarDados(url) {
     throw new Error("Erro " + resposta.status + " na requisição");
   }
   return await resposta.json();
+}
+
+// o AniList usa GraphQL: um POST com a consulta escrita no corpo
+async function buscarAniList(consulta, variaveis) {
+  const resposta = await fetch(ANILIST_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({ query: consulta, variables: variaveis || {} })
+  });
+  if (!resposta.ok) {
+    throw new Error("Erro " + resposta.status + " no AniList");
+  }
+
+  const dados = await resposta.json();
+  if (dados.errors) {
+    throw new Error(dados.errors[0].message);
+  }
+  return dados.data;
 }
 
 function urlTMDB(caminho) {
@@ -76,16 +97,23 @@ function converterSerie(s) {
 
 function converterAnime(a) {
   let poster = semImagem;
-  if (a.images && a.images.jpg && a.images.jpg.large_image_url) {
-    poster = a.images.jpg.large_image_url;
+  if (a.coverImage && a.coverImage.large) {
+    poster = a.coverImage.large;
   }
+
+  // o AniList dá a nota de 0 a 100, aqui usamos de 0 a 10
+  let nota = null;
+  if (a.averageScore) {
+    nota = a.averageScore / 10;
+  }
+
   return {
     tipo: "animeDetalhe",
-    id: a.mal_id,
-    titulo: a.title_english || a.title,
-    nota: a.score,
-    ano: a.year || "",
-    sinopse: a.synopsis,
+    id: a.id,
+    titulo: a.title.english || a.title.romaji,
+    nota: nota,
+    ano: a.seasonYear || "",
+    sinopse: "",
     poster: poster,
     fundo: null
   };
@@ -174,12 +202,6 @@ document.getElementById("formBusca").addEventListener("submit", function (e) {
 
 // as duas APIs são independentes: se uma falhar a outra continua funcionando
 async function carregarFilmesESeries() {
-  if (TMDB_KEY === "COLE_SUA_CHAVE_AQUI") {
-    mostrarErro("Falta a chave da TMDB. Cole a sua no começo do arquivo scripts/home.js para carregar filmes e séries.");
-    esvaziarGrid("gridFilmes");
-    esvaziarGrid("gridSeries");
-    return;
-  }
 
   try {
     const respostaFilmes = await buscarDados(urlTMDB("/trending/movie/week"));
@@ -205,18 +227,29 @@ function esperar(milissegundos) {
   });
 }
 
-// o Jikan às vezes responde 429 (muitas requisições) ou erro 5xx,
-// então se falhar a gente espera um pouco e tenta de novo (até 3 vezes)
-async function carregarAnimes() {
-  const url = JIKAN_URL + "/top/anime?limit=6&sfw=true";
+// animes mais bem avaliados (sem conteúdo adulto)
+const consultaAnimes = `
+  query {
+    Page(page: 1, perPage: 6) {
+      media(type: ANIME, sort: SCORE_DESC, isAdult: false) {
+        id
+        title { romaji english }
+        averageScore
+        seasonYear
+        coverImage { large }
+      }
+    }
+  }`;
 
+// se a API falhar a gente espera um pouco e tenta de novo (até 3 vezes)
+async function carregarAnimes() {
   for (let tentativa = 1; tentativa <= 3; tentativa++) {
     try {
-      const resposta = await buscarDados(url);
-      mostrarCards("gridAnimes", resposta.data.map(converterAnime));
+      const dados = await buscarAniList(consultaAnimes);
+      mostrarCards("gridAnimes", dados.Page.media.map(converterAnime));
       return;
     } catch (erro) {
-      console.error("Jikan, tentativa " + tentativa + ":", erro);
+      console.error("AniList, tentativa " + tentativa + ":", erro);
       if (tentativa < 3) {
         await esperar(1500);
       }
