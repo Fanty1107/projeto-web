@@ -1,0 +1,282 @@
+.detalhe-hero {
+  position: relative;
+  min-height: 430px;
+  display: flex;
+  align-items: end;
+  background-color: var(--superficie);
+  background-size: cover;
+  background-position: center top;
+}
+
+.detalhe-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--fundo) 2%,
+    rgba(23, 20, 31, 0.65) 55%,
+    rgba(23, 20, 31, 0.25) 100%
+  );
+}
+
+.detalhe-hero-conteudo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-top: 8rem;
+  padding-bottom: 3.5rem;
+}
+
+.detalhe-titulo {
+  max-width: 900px;
+  margin: 0.75rem 0 0;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.detalhe-slogan {
+  margin: 0.5rem 0 0;
+  color: var(--texto);
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+
+/* área do poster e informações */
+
+.detalhe-principal {
+  position: relative;
+  z-index: 2;
+  margin-top: -4.5rem;
+  padding-bottom: 1rem;
+}
+
+.detalhe-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid var(--linha);
+  border-radius: 0.75rem;
+  background-color: var(--superficie);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.detalhe-informacoes {
+  padding-top: 5rem;
+}
+
+
+/* nota e metadados */
+
+.detalhe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.05rem;
+}
+
+.detalhe-meta .nota {
+  color: var(--amarelo);
+  font-weight: 700;
+}
+
+
+/* gêneros */
+
+.detalhe-generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.detalhe-generos .badge {
+  padding: 0.45rem 0.7rem;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  color: var(--texto);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+
+/* sinopse */
+
+.subtitulo-detalhe {
+  margin-bottom: 0.75rem;
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.detalhe-sinopse {
+  max-width: 65ch;
+  margin-bottom: 1.5rem;
+  color: var(--texto);
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+
+/* ficha técnica */
+
+.ficha-serie {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.ficha-serie > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 190px) 1fr;
+  gap: 1rem;
+}
+
+.ficha-serie dt {
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.ficha-serie dd {
+  margin: 0;
+  color: var(--texto);
+  font-weight: 500;
+}
+
+
+/* seções abaixo dos detalhes */
+
+.secao-detalhes {
+  margin-top: 3.5rem;
+}
+
+.secao-detalhes .secao-topo {
+  border-left-color: var(--azul);
+}
+
+.secao-detalhes .secao-topo h2 {
+  font-size: 1.7rem;
+}
+
+
+/* accordion das temporadas */
+
+.accordion-item {
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 0.75rem !important;
+}
+
+.accordion-button {
+  background-color: var(--superficie);
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: rgba(61, 214, 195, 0.16);
+  color: var(--azul);
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 0.2rem rgba(61, 214, 195, 0.2);
+}
+
+.accordion-button::after {
+  filter: invert(1);
+}
+
+.accordion-body {
+  background-color: var(--superficie);
+}
+
+.accordion-body img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+
+/* elenco */
+
+#gridElenco .card {
+  height: 100%;
+  overflow: hidden;
+}
+
+#gridElenco img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background-color: var(--superficie);
+}
+
+#gridElenco .card-title {
+  font-size: 1rem;
+}
+
+
+/* séries semelhantes */
+
+#gridSemelhantes .titulo-card {
+  height: 100%;
+  transition: transform 0.2s ease;
+}
+
+#gridSemelhantes .titulo-card:hover {
+  transform: translateY(-4px);
+}
+
+#gridSemelhantes .titulo-card:hover .poster {
+  border-color: var(--azul);
+}
+
+
+/* modal do trailer */
+
+.modal-content {
+  background-color: var(--superficie) !important;
+  border-color: var(--linha) !important;
+}
+
+
+/* celular */
+
+@media (max-width: 767px) {
+  .detalhe-hero {
+    min-height: 340px;
+  }
+
+  .detalhe-hero-conteudo {
+    padding-top: 5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .detalhe-principal {
+    margin-top: -2rem;
+  }
+
+  .detalhe-poster {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .detalhe-informacoes {
+    padding-top: 1.5rem;
+  }
+
+  .ficha-serie > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .secao-detalhes {
+    margin-top: 2.5rem;
+  }
+}
