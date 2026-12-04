@@ -45,9 +45,7 @@ function montarTemporadas(temporadas) {
     const estaAberta = indice === 0;
     const classeAberta = estaAberta ? "show" : "";
     const botaoFechado = estaAberta ? "" : "collapsed";
-
     const nomeTemporada = limparTexto(temporada.name);
-
     const sinopseTemporada = temporada.overview
       ? limparTexto(temporada.overview)
       : "Sinopse não disponível para esta temporada.";
@@ -62,6 +60,7 @@ function montarTemporadas(temporadas) {
             data-bs-target="#temporada${indice}"
             aria-expanded="${estaAberta}"
             aria-controls="temporada${indice}"
+            onclick="carregarEpisodios(${temporada.season_number}, ${indice})"
           >
             ${nomeTemporada}
           </button>
@@ -94,9 +93,13 @@ function montarTemporadas(temporadas) {
                   ${formatarData(temporada.air_date) || "Não informado"}
                 </p>
 
-                <p class="text-secondary mb-0">
+                <p class="text-secondary mb-3">
                   ${sinopseTemporada}
                 </p>
+
+                <div id="lista-episodios-${indice}">
+                  <p class="text-secondary small">Carregando episódios...</p>
+                </div>
               </div>
             </div>
           </div>
@@ -104,7 +107,51 @@ function montarTemporadas(temporadas) {
       </div>
     `;
   });
+
+  // Já carrega automaticamente os episódios da primeira temporada (que já abre aberta)
+  if (temporadas.length > 0) {
+    carregarEpisodios(temporadas[0].season_number, 0);
+  }
 }
+
+
+// Busca e exibe a lista de episódios de uma temporada específica
+async function carregarEpisodios(numeroTemporada, indice) {
+  const container = document.getElementById(`lista-episodios-${indice}`);
+
+  // Se já carregou antes, não busca de novo na API
+  if (!container || container.dataset.carregado === "true") return;
+
+  try {
+    const dados = await buscarDados(
+      urlTMDB(`/tv/${idSerie}/season/${numeroTemporada}`)
+    );
+
+    if (!dados.episodes || dados.episodes.length === 0) {
+      container.innerHTML = `<p class="text-secondary small">Nenhum episódio detalhado disponível.</p>`;
+      return;
+    }
+
+    let html = `<ul class="list-group list-group-flush mt-2">`;
+    dados.episodes.forEach(function (ep) {
+      const nota = ep.vote_average ? `<span class="nota ms-2"><i class="bi bi-star-fill"></i> ${ep.vote_average.toFixed(1)}</span>` : "";
+      html += `
+        <li class="list-group-item bg-transparent text-light border-secondary px-0 py-2">
+          <strong>${ep.episode_number}. ${limparTexto(ep.name)}</strong> ${nota}
+          <p class="text-secondary small mb-0">${limparTexto(ep.overview || "Sem sinopse.")}</p>
+        </li>
+      `;
+    });
+    html += `</ul>`;
+
+    container.innerHTML = html;
+    container.dataset.carregado = "true";
+  } catch (erro) {
+    console.log(erro);
+    container.innerHTML = `<p class="text-warning small">Não foi possível carregar os episódios.</p>`;
+  }
+}
+
 
 
 // Configura o botão de favorito
